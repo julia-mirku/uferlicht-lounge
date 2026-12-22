@@ -848,12 +848,16 @@ var lr=0;karten.addEventListener('scroll',function(){if(!lr)lr=requestAnimationF
 W.addEventListener('resize',lage);lage();
 
 /* ================= Öffnungszeiten ================= */
+/* 25., 26.12., 1. und 2.1.: Zeiten auf Anfrage; 24. und 31.12. gewohnte Zeiten */
+var JRZ=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Zurich'}));
+function JRA(k){var x=new Date(JRZ.getFullYear(),JRZ.getMonth(),JRZ.getDate()+k);return ['12.25','12.26','1.1','1.2'].indexOf((x.getMonth()+1)+'.'+x.getDate())>=0}
+function JRD(d){return JRA((d-JRZ.getDay()+7)%7)}
 var ZEIT={1:[7.5,22.5],2:[7.5,22.5],3:[7.5,22.5],4:[7.5,22.5],5:[7.5,24.5],6:[9,24.5],0:[9,22]};
 var TN=['So','Mo','Di','Mi','Do','Fr','Sa'],TL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 function hh(h){h=((h%24)+24)%24;var H=Math.floor(h),M=Math.round((h-H)*60);return (H<10?'0':'')+H+':'+(M<10?'0':'')+M}
 var heute=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Zurich'})).getDay(),tage=$('tage');
 [1,2,3,4,5,6,0].forEach(function(d){var b=D.createElement('button');b.type='button';b.textContent=TN[d];b.dataset.d=d;b.setAttribute('aria-label',TL[d]);tage.appendChild(b)});
-function zeigTag(d){[].forEach.call(tage.children,function(b){b.setAttribute('aria-pressed',+b.dataset.d===d?'true':'false')});$('zTag').textContent=(d===heute?'Heute, ':'')+TL[d];var z=ZEIT[d];$('zH').textContent=hh(z[0])+' – '+hh(z[1])}
+function zeigTag(d){[].forEach.call(tage.children,function(b){b.setAttribute('aria-pressed',+b.dataset.d===d?'true':'false')});$('zTag').textContent=(d===heute?'Heute, ':'')+TL[d];var z=ZEIT[d];$('zH').textContent=JRD(d)?'Zeiten auf Anfrage':hh(z[0])+' – '+hh(z[1])}
 tage.addEventListener('click',function(e){var b=e.target.closest('button');if(b)zeigTag(+b.dataset.d)});
 zeigTag(heute);
 
